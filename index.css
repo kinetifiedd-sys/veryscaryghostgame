@@ -1,0 +1,73 @@
+import { useState, useEffect } from 'react';
+
+interface Ghost {
+  id: number;
+  image: string;
+  position: { x: number; y: number };
+  name: string;
+  description: string;
+  story: string;
+}
+
+interface GhostOverlayProps {
+  ghost: Ghost;
+  onClick: () => void;
+}
+
+const GhostOverlay = ({ ghost, onClick }: GhostOverlayProps) => {
+  const [visible, setVisible] = useState(false);
+  const [opacity, setOpacity] = useState(0.3);
+
+  useEffect(() => {
+    // Fade in/out effect
+    const interval = setInterval(() => {
+      setVisible(Math.random() > 0.3);
+      setOpacity(0.2 + Math.random() * 0.3);
+    }, 1000 + Math.random() * 2000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div
+      onClick={onClick}
+      style={{
+        position: 'absolute',
+        left: `${ghost.position.x}%`,
+        top: `${ghost.position.y}%`,
+        transform: 'translate(-50%, -50%)',
+        opacity: visible ? opacity : 0.05,
+        transition: 'opacity 0.5s ease-in-out',
+        cursor: 'pointer',
+        zIndex: 5,
+      }}
+      className="ghost-overlay"
+    >
+      <div className="relative">
+        <img
+          src={ghost.image}
+          alt=""
+          className="w-32 h-48 object-contain filter blur-sm hover:blur-none transition-all"
+          style={{
+            filter: 'blur(2px) brightness(0.8) contrast(1.2)',
+            mixBlendMode: 'screen',
+          }}
+        />
+        {/* Glow effect */}
+        <div 
+          className="absolute inset-0 bg-red-900 opacity-20 blur-xl"
+          style={{ mixBlendMode: 'lighten' }}
+        />
+      </div>
+
+      <style>{`
+        .ghost-overlay:hover img {
+          filter: blur(1px) brightness(1.1) contrast(1.3) !important;
+          transform: scale(1.1);
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default GhostOverlay;
